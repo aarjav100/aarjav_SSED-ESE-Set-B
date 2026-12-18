@@ -1,0 +1,7 @@
+# Namespace for all Online Food Ordering System resources
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: food-ordering
+  labels:
+    app.kubernetes.io/part-of: food-ordering-system

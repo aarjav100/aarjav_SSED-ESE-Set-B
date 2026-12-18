@@ -1,0 +1,7 @@
+# Dedicated namespace for Prometheus, kube-state-metrics, and Grafana
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    app.kubernetes.io/part-of: food-ordering-monitoring

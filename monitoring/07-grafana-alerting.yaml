@@ -1,0 +1,77 @@
+# Provisioned Grafana Unified Alerting rule with minimum-traffic guard
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerting-rules
+  namespace: monitoring
+data:
+  alert-rules.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: food-ordering-alerts
+        folder: Food Ordering
+        interval: 1m
+        rules:
+          - uid: high-api-p95-latency
+            title: High API p95 Latency (>1s)
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m])))
+                  instant: true
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: A
+              - refId: B
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  expr: sum(rate(http_server_requests_seconds_count[5m]))
+                  instant: true
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: B
+              - refId: C
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  conditions:
+                    - evaluator:
+                        params: []
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                          - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: ($A > 1) && ($B > 0.05)
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: C
+                  type: math
+            noDataState: OK
+            execErrState: OK
+            for: 2m
+            annotations:
+              summary: "High API p95 latency (>1s) on food-ordering-backend"
+              description: "95th percentile HTTP latency exceeded 1s for 2 consecutive minutes while request rate > 0.05 req/s."
+            labels:
+              severity: warning
+              service: food-ordering

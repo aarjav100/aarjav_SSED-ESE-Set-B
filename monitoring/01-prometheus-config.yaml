@@ -1,0 +1,28 @@
+# Prometheus configuration ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: monitoring
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+
+    scrape_configs:
+      # Scrapes the Spring Boot backend Service in the food-ordering namespace via Kubernetes Service DNS
+      - job_name: "food-ordering-backend"
+        metrics_path: "/actuator/prometheus"
+        scrape_interval: 15s
+        static_configs:
+          - targets: ["backend.food-ordering.svc.cluster.local:8080"]
+            labels:
+              namespace: "food-ordering"
+              service: "backend"
+
+      # Scrapes kube-state-metrics in the monitoring namespace for Pod readiness/availability metrics
+      - job_name: "kube-state-metrics"
+        scrape_interval: 15s
+        static_configs:
+          - targets: ["kube-state-metrics.monitoring.svc.cluster.local:8080"]
